@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:mercadita_4b/estilo.dart';
-import 'package:mercadita_4b/modelo/productor.dart';
-import 'package:mercadita_4b/modelo/producto.dart';
-import 'package:mercadita_4b/modelo/sesion.dart';
+import 'package:proyecto_dam/estilo.dart';
+import 'package:proyecto_dam/modelo/productor.dart';
+import 'package:proyecto_dam/modelo/producto.dart';
+import 'package:proyecto_dam/modelo/sesion.dart';
 
 class ItemProducto extends StatelessWidget {
   final Producto producto;

@@ -1,4 +1,4 @@
-package com.example.mercadita_4b
+package com.example.proyecto_dam
 
 import io.flutter.embedding.android.FlutterActivity
 

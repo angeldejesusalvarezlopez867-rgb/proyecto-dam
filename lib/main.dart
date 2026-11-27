@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:mercadita_4b/estilo.dart';
-import 'package:mercadita_4b/modelo/categoria.dart';
-import 'package:mercadita_4b/modelo/sesion.dart';
-import 'package:mercadita_4b/vista/appbar.dart';
-import 'package:mercadita_4b/vista/view_acerca_de.dart';
-import 'package:mercadita_4b/vista/view_categoria.dart';
-import 'package:mercadita_4b/vista/view_login.dart';
-import 'package:mercadita_4b/vista/view_productores.dart';
+import 'package:proyecto_dam/estilo.dart';
+import 'package:proyecto_dam/modelo/categoria.dart';
+import 'package:proyecto_dam/modelo/sesion.dart';
+import 'package:proyecto_dam/vista/appbar.dart';
+import 'package:proyecto_dam/vista/view_acerca_de.dart';
+import 'package:proyecto_dam/vista/view_categoria.dart';
+import 'package:proyecto_dam/vista/view_login.dart';
+import 'package:proyecto_dam/vista/view_productores.dart';
 
 void main() {
   runApp(const MyApp());

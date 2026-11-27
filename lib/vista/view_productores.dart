@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:mercadita_4b/estilo.dart';
-import 'package:mercadita_4b/modelo/productor.dart';
-import 'package:mercadita_4b/modelo/sesion.dart';
-import 'package:mercadita_4b/vista/form_productor.dart';
+import 'package:proyecto_dam/estilo.dart';
+import 'package:proyecto_dam/modelo/productor.dart';
+import 'package:proyecto_dam/modelo/sesion.dart';
+import 'package:proyecto_dam/vista/form_productor.dart';
 
 class ViewProductores extends StatefulWidget {
   const ViewProductores({super.key});

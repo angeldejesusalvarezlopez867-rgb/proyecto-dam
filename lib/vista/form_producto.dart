@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mercadita_4b/estilo.dart';
-import 'package:mercadita_4b/modelo/producto.dart';
-import 'package:mercadita_4b/sensores.dart';
-import 'package:mercadita_4b/vista/appbar.dart';
+import 'package:proyecto_dam/estilo.dart';
+import 'package:proyecto_dam/modelo/producto.dart';
+import 'package:proyecto_dam/sensores.dart';
+import 'package:proyecto_dam/vista/appbar.dart';
 
 class FormProducto extends StatefulWidget {
   final Producto? productoEditar;

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:mercadita_4b/estilo.dart';
-import 'package:mercadita_4b/modelo/categoria.dart';
-import 'package:mercadita_4b/modelo/producto.dart';
-import 'package:mercadita_4b/modelo/sesion.dart';
-import 'package:mercadita_4b/vista/form_producto.dart';
-import 'package:mercadita_4b/vista/item_producto.dart';
+import 'package:proyecto_dam/estilo.dart';
+import 'package:proyecto_dam/modelo/categoria.dart';
+import 'package:proyecto_dam/modelo/producto.dart';
+import 'package:proyecto_dam/modelo/sesion.dart';
+import 'package:proyecto_dam/vista/form_producto.dart';
+import 'package:proyecto_dam/vista/item_producto.dart';
 
 class ViewCategoria extends StatefulWidget {
   const ViewCategoria({super.key, required this.c});
