@@ -15,6 +15,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   geolocator: ^14.1.2
   image_picker: ^1.2.4
+  sqflite: ^2.4.6
+  path: ^1.9.1
 
 dev_dependencies:
   flutter_test:
@@ -28,13 +30,13 @@ flutter:
   assets:
     - assets/icon.png
 
+  fonts:
+    - family: RobotoFlex
+      fonts:
+        - asset: fonts/RobotoFlex-Regular.ttf
+
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
   image_path: "assets/icon.png"
   min_sdk_android: 21
-
-  fonts:
-    - family: RobotoFlex
-      fonts:
-        - asset: fonts/RobotoFlex-Regular.ttf
