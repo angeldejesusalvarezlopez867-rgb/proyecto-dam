@@ -10,13 +10,17 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+    
+  sqflite: ^2.4.2
+  path: ^1.9.1
+  path_provider: ^2.1.5
+  intl: ^0.20.2
+  crypto: ^3.0.6
   
   flex_color_picker: ^3.8.0
   cupertino_icons: ^1.0.8
   geolocator: ^14.1.2
   image_picker: ^1.2.4
-  sqflite: ^2.4.6
-  path: ^1.9.1
 
 dev_dependencies:
   flutter_test:
@@ -33,7 +37,7 @@ flutter:
   fonts:
     - family: RobotoFlex
       fonts:
-        - asset: fonts/RobotoFlex-Regular.ttf
+        - asset: assets/fonts/RobotoFlex.ttf
 
 flutter_launcher_icons:
   android: "launcher_icon"
