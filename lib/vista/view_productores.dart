@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:proyecto_dam/estilo.dart';
 import 'package:proyecto_dam/modelo/productor.dart';
 import 'package:proyecto_dam/vista/form_productor.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:proyecto_dam/modelo/bd.dart';
 
 class ViewProductores extends StatefulWidget {
   const ViewProductores({super.key});
@@ -11,7 +13,23 @@ class ViewProductores extends StatefulWidget {
 }
 
 class _ViewProductoresState extends State<ViewProductores> {
-  final List<Usuario> _productores = [];
+   List<Usuario> _productores = [];
+  Database? _db;
+
+  @override
+  void initState() {
+    super.initState();
+    _carga();
+  }
+
+  Future<void> _carga() async {
+    _db ??= await BD.conexion();
+    final todos = await Usuario.all(_db!);
+    if (!mounted) return;
+    setState(() {
+      _productores = todos.where((u) => u.rol == 'Productor').toList();
+    });
+  }
 
   Future<void> _abrirFormulario({Usuario? productor}) async {
     final resultado = await Navigator.push(
@@ -20,19 +38,25 @@ class _ViewProductoresState extends State<ViewProductores> {
         builder: (_) => FormProductor(productorEditar: productor),
       ),
     );
+    if (resultado is! Usuario || !mounted) return;
 
-    if (resultado is Usuario && mounted) {
-      setState(() {
-        if (productor == null) {
-          _productores.add(resultado);
-        } else {
-          final idx = _productores.indexWhere((item) => item.id == resultado.id);
-          if (idx != -1) {
-            _productores[idx] = resultado;
-          }
-        }
-      });
+    try {
+      _db ??= await BD.conexion();
+      if (productor == null) {
+        await resultado.registra(_db!);
+      } else {
+        await resultado.modifica(_db!);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No se pudo guardar: el correo o el teléfono ya existen'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
+    await _carga();
   }
 
   void _confirmarEliminar(Usuario u) {
@@ -47,11 +71,11 @@ class _ViewProductoresState extends State<ViewProductores> {
             child: const Text('Cancelar'),
           ),
           TextButton(
-            onPressed: () {
-              setState(() {
-                _productores.remove(u);
-              });
+            onPressed: () async {
               Navigator.pop(ctx);
+              _db ??= await BD.conexion();
+              await u.eliminar(_db!);
+              await _carga();
             },
             child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
           ),
