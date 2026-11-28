@@ -6,10 +6,10 @@ class Producto {
   String descripcion;
   double precio;
   String unidadMedida;
-  bool estatus;
+  bool? estatus;
   int stock;
-  int idCategoria;
-  int idNegocio;
+  int? idCategoria;
+  int? idNegocio;
 
   Producto({
     required this.id,
@@ -17,23 +17,23 @@ class Producto {
     required this.descripcion,
     required this.precio,
     required this.unidadMedida,
-    required this.estatus,
+    this.estatus,
     required this.stock,
-    required this.idCategoria,
-    required this.idNegocio,
+    this.idCategoria,
+    this.idNegocio,
   });
 
-  static Producto fromMap(Map<String, Object?> map) {
+ static Producto fromMap(Map<String, Object?> map) {
     return Producto(
       id: map['id'] as int,
       nombre: map['nombre'] as String,
       descripcion: map['descripcion'] as String,
       precio: (map['precio'] as num).toDouble(),
       unidadMedida: map['u_medida'] as String,
-      estatus: (map['estatus'] as int) == 1,
+      estatus: map['estatus'] != null ? (map['estatus'] as int) == 1 : null,
       stock: map['stock'] as int,
-      idCategoria: map['id_categoria'] as int,
-      idNegocio: map['id_negocio'] as int,
+      idCategoria:map['id_categoria'] != null ? map['id_categoria'] as int : null,
+      idNegocio: map['id_negocio'] != null ? map['id_negocio'] as int : null,
     );
   }
 
@@ -53,7 +53,7 @@ class Producto {
       'descripcion': descripcion,
       'precio': precio,
       'u_medida': unidadMedida,
-      'estatus': estatus ? 1 : 0,
+      'estatus': estatus == null ? null : (estatus! ? 1 : 0),
       'stock': stock,
       'id_categoria': idCategoria,
       'id_negocio': idNegocio,
@@ -69,7 +69,7 @@ class Producto {
         'descripcion': descripcion,
         'precio': precio,
         'u_medida': unidadMedida,
-        'estatus': estatus ? 1 : 0,
+        'estatus': estatus == null ? null : (estatus! ? 1 : 0),
         'stock': stock,
         'id_categoria': idCategoria,
         'id_negocio': idNegocio,

@@ -55,7 +55,7 @@ class ItemProducto extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Stock: ${producto.stock} · ${producto.estatus ? 'Disponible' : 'No disponible'}',
+                'Stock: ${producto.stock} · ${(producto.estatus ?? false) ? 'Disponible' : 'No disponible'}',
                 style: Estilo.textoChico.copyWith(
                   color: Estilo.colorBlancoSuave,
                 ),

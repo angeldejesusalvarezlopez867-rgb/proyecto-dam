@@ -48,7 +48,7 @@ class _MyHomePageState extends State<MyHomePage> {
       return [
         Categoria(id: 1, nombre: "Productos", color: 0xFFF2AE2E),
         Categoria(id: 2, nombre: "Productor", color: 0xFFF2AE2E),
-        Categoria(id: 3, nombre: "Categorías", color: 0xFFF2AE2E),
+        
       ];
     }
     return Categoria.all();

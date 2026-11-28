@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:proyecto_dam/estilo.dart';
+import 'package:proyecto_dam/modelo/bd.dart';
 import 'package:proyecto_dam/modelo/categoria.dart';
 import 'package:proyecto_dam/modelo/producto.dart';
 import 'package:proyecto_dam/modelo/sesion.dart';
@@ -16,7 +17,24 @@ class ViewCategoria extends StatefulWidget {
 }
 
 class _ViewCategoriaState extends State<ViewCategoria> {
-  final List<Producto> _productos = [];
+  List<Producto> _productos = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarProductos();
+  }
+
+  Future<void> _cargarProductos() async {
+    final db = await BD.conexion();
+    final lista = await Producto.all(db);
+    if (mounted) {
+      setState(() {
+        _productos = lista;
+      });
+    }
+    print('Productos cargados desde BD: ${lista.length}');
+  }
 
   Future<void> _abrirFormulario({Producto? producto}) async {
     final resultado = await Navigator.push(
@@ -30,16 +48,14 @@ class _ViewCategoriaState extends State<ViewCategoria> {
     );
 
     if (resultado is Producto && mounted) {
-      setState(() {
-        if (producto == null) {
-          _productos.add(resultado);
-        } else {
-          final idx = _productos.indexWhere((item) => item.id == resultado.id);
-          if (idx != -1) {
-            _productos[idx] = resultado;
-          }
-        }
-      });
+      print('Guardando producto -> idCategoria: ${resultado.idCategoria}, tab id: ${widget.c.id}');
+      final db = await BD.conexion();
+      if (producto == null) {
+        await resultado.registra(db);
+      } else {
+        await resultado.modifica(db);
+      }
+      await _cargarProductos();
     }
   }
 
@@ -55,11 +71,13 @@ class _ViewCategoriaState extends State<ViewCategoria> {
             child: const Text('Cancelar'),
           ),
           TextButton(
-            onPressed: () {
-              setState(() {
-                _productos.remove(p);
-              });
-              Navigator.pop(ctx);
+            onPressed: () async {
+              final db = await BD.conexion();
+              await p.eliminar(db);
+              if (ctx.mounted) {
+                Navigator.pop(ctx);
+              }
+              await _cargarProductos();
             },
             child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
           ),
@@ -100,7 +118,7 @@ class _ViewCategoriaState extends State<ViewCategoria> {
                       final p = productosFiltrados[index];
                       return ItemProducto(
                         producto: p,
-                        onRefrescar: () => setState(() {}),
+                        onRefrescar: _cargarProductos,
                         onEditar: () => _abrirFormulario(producto: p),
                         onEliminar: () => _confirmarEliminar(p),
                       );

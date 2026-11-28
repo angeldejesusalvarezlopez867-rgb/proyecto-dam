@@ -12,10 +12,10 @@ class Categoria {
   static int _siguienteId = 5;
 
   static final List<Categoria> _items = [
-    Categoria(id: 1, nombre: "Destacados", color: 0xFFF2AE2E),
-    Categoria(id: 2, nombre: "Artesanías", color: 0xFFC8A2C8),
-    Categoria(id: 3, nombre: "Textiles", color: 0xFF6FBF1F),
-    Categoria(id: 4, nombre: "Frutas y verduras", color: 0xFFF6F3F5),
+    Categoria(id: 1, nombre: "Productos disponibles", color: 0xFFF2AE2E),
+    // Categoria(id: 2, nombre: "Artesanías", color: 0xFFC8A2C8),
+    // Categoria(id: 3, nombre: "Textiles", color: 0xFF6FBF1F),
+    // Categoria(id: 4, nombre: "Frutas y verduras", color: 0xFFF6F3F5),
   ];
 
   // READ

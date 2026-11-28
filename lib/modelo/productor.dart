@@ -8,10 +8,10 @@ class Usuario {
   String no_telefono;
   String direccion;
   String municipio;
-  bool estatus;
+  bool? estatus;
   String correo;
   String password;
-  String rol;
+  String? rol;
   double? latitud;
   double? longitud;
 
@@ -23,10 +23,10 @@ class Usuario {
     required this.no_telefono,
     required this.direccion,
     required this.municipio,
-    required this.estatus,
+    this.estatus,
     required this.correo,
     required this.password,
-    required this.rol,
+    this.rol,
     this.latitud,
     this.longitud,
   });
@@ -42,10 +42,10 @@ class Usuario {
       no_telefono: map['no_telefono'] as String,
       direccion: map['direccion'] as String,
       municipio: map['municipio'] as String,
-      estatus: (map['estatus'] as int) == 1,
+      estatus: map['estatus'] != null ? (map['estatus'] as int) == 1 : null,
       correo: map['correo'] as String,
       password: map['password'] as String,
-      rol: map['rol'] as String,
+      rol: map['rol'] != null ? (map['rol']as String) : null,
       latitud: map['latitud'] != null ? (map['latitud'] as num).toDouble() : null,
       longitud:
           map['longitud'] != null ? (map['longitud'] as num).toDouble() : null,
@@ -67,7 +67,7 @@ class Usuario {
       'no_telefono': no_telefono,
       'direccion': direccion,
       'municipio': municipio,
-      'estatus': estatus ? 1 : 0,
+      'estatus': estatus == null ? null : (estatus! ? 1 : 0),
       'correo': correo,
       'password': password,
       'rol': rol,
@@ -87,7 +87,7 @@ class Usuario {
         'no_telefono': no_telefono,
         'direccion': direccion,
         'municipio': municipio,
-        'estatus': estatus ? 1 : 0,
+        'estatus': estatus == null ? null : (estatus! ? 1 : 0),
         'correo': correo,
         'password': password,
         'rol': rol,

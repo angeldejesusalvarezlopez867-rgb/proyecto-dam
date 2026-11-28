@@ -1,30 +1,30 @@
 import 'package:sqflite/sqflite.dart';
 
 class Negocio {
-  int id;
-  String nombre;
-  String descripcion;
-  String direccion;
-  bool estatus;
-  int idUsuario;
+  int? id;
+  String? nombre;
+  String? descripcion;
+  String? direccion;
+  bool? estatus;
+  int? idUsuario;
 
   Negocio({
-    required this.id,
-    required this.nombre,
-    required this.descripcion,
-    required this.direccion,
-    required this.estatus,
-    required this.idUsuario,
+    this.id,
+    this.nombre,
+    this.descripcion,
+    this.direccion,
+    this.estatus,
+    this.idUsuario,
   });
 
   static Negocio fromMap(Map<String, Object?> map) {
     return Negocio(
-      id: map['id'] as int,
-      nombre: map['nombre'] as String,
-      descripcion: map['descripcion'] as String,
-      direccion: map['direccion'] as String,
-      estatus: (map['estatus'] as int) == 1,
-      idUsuario: map['id_usuario'] as int,
+      id: map['id'] as int?,
+      nombre: map['nombre'] as String?,
+      descripcion: map['descripcion'] as String?,
+      direccion: map['direccion'] as String?,
+      estatus: map['estatus'] != null ? (map['estatus'] as int) == 1 : null,
+      idUsuario: map['id_usuario'] as int?,
     );
   }
 
@@ -45,7 +45,7 @@ class Negocio {
       'nombre': nombre,
       'descripcion': descripcion,
       'direccion': direccion,
-      'estatus': estatus ? 1 : 0,
+      'estatus': estatus == null ? null : (estatus! ? 1 : 0),
       'id_usuario': idUsuario,
     });
     return true;
@@ -59,7 +59,7 @@ class Negocio {
         'nombre': nombre,
         'descripcion': descripcion,
         'direccion': direccion,
-        'estatus': estatus ? 1 : 0,
+        'estatus': estatus == null ? null : (estatus! ? 1 : 0),
         'id_usuario': idUsuario,
       },
       where: 'id = ?',
