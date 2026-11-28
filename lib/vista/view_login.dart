@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:proyecto_dam/estilo.dart';
+import 'package:proyecto_dam/modelo/seguridad.dart';
 import 'package:proyecto_dam/modelo/sesion.dart';
 import 'package:proyecto_dam/vista/appbar.dart';
 
@@ -15,10 +16,14 @@ class _ViewLoginState extends State<ViewLogin> {
   final _usuarioController = TextEditingController();
   final _passwordController = TextEditingController();
 
+  //se guarda "sal:hash", nunca la contraseña en texto plano
   static const Map<String, String> _productores = {
-    'angel': '123456',
-    'artesano': '123456',
-    'productor@mercadita.com': '123456',
+    'angel':
+        '7S5fla0dCpt-shhLVH7CAg==:beea4659db06eda6712f63792768e9ab677a2d9ca524683f929719087bd8a04c',
+    'artesano':
+        'OacWqcF3IB-RAeZfQVxH2A==:1cc854baf0856ba718fda39412df6cd695aa0c226734e4147dc50786ae3f2662',
+    'productor@mercadita.com':
+        '6f_Y5GaK0aIHR1jB4qE7zw==:858bc61eb576daf89118e449275d925a66b8c29f221494e7d71d548548a5c449',
   };
 
   @override
@@ -32,9 +37,13 @@ class _ViewLoginState extends State<ViewLogin> {
     if (!_formKey.currentState!.validate()) return;
 
     final usuario = _usuarioController.text.trim();
-    final password = _passwordController.text.trim();
+    final password = _passwordController.text; // la contraseña no se recorta
 
-    if (_productores[usuario] == password) {
+    final credencial = _productores[usuario];
+    final valido =
+        credencial != null && Seguridad.verificar(password, credencial);
+
+    if (valido) {
       Sesion.iniciarProductor(usuario);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -45,9 +54,9 @@ class _ViewLoginState extends State<ViewLogin> {
       Navigator.pop(context, true);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-       const SnackBar(
-       content: Text("Usuario o contraseña de productor incorrectos"),
-       backgroundColor: Colors.red,
+        const SnackBar(
+          content: Text("Usuario o contraseña de productor incorrectos"),
+          backgroundColor: Colors.red,
         ),
       );
     }

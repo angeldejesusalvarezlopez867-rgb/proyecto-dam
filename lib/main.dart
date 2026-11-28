@@ -146,8 +146,12 @@ class _MyHomePageState extends State<MyHomePage> {
               Navigator.pop(context);
               if (Sesion.esProductor) {
                 setState(() => Sesion.cerrarSesion());
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Sesión cerrada')),
+                );
               } else {
                 await Navigator.pushNamed(context, '/login');
+                if (!mounted) return;
                 setState(() {});
               }
             },
