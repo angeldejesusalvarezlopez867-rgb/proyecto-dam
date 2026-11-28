@@ -3,6 +3,7 @@ import 'package:proyecto_dam/estilo.dart';
 import 'package:proyecto_dam/modelo/bd.dart';
 import 'package:proyecto_dam/modelo/productor.dart';
 import 'package:proyecto_dam/vista/form_productor.dart';
+import 'package:sqflite/sqflite.dart';
 
 class ViewProductores extends StatefulWidget {
   const ViewProductores({super.key});
@@ -12,22 +13,26 @@ class ViewProductores extends StatefulWidget {
 }
 
 class _ViewProductoresState extends State<ViewProductores> {
-  List<Usuario> _productores = [];
+
+   List<Usuario> _productores = [];
+  Database? _db;
+
 
   @override
   void initState() {
     super.initState();
-    _cargarProductores();
+
+    _carga();
   }
 
-  Future<void> _cargarProductores() async {
-    final db = await BD.conexion();
-    final lista = await Usuario.all(db);
-    if (mounted) {
-      setState(() {
-        _productores = lista;
-      });
-    }
+  Future<void> _carga() async {
+    _db ??= await BD.conexion();
+    final todos = await Usuario.all(_db!);
+    if (!mounted) return;
+    setState(() {
+      _productores = todos.where((u) => u.rol == 'Productor').toList();//#################################
+    });
+
   }
 
   Future<void> _abrirFormulario({Usuario? productor}) async {
@@ -37,16 +42,25 @@ class _ViewProductoresState extends State<ViewProductores> {
         builder: (_) => FormProductor(productorEditar: productor),
       ),
     );
+    if (resultado is! Usuario || !mounted) return;
 
-    if (resultado is Usuario && mounted) {
-      final db = await BD.conexion();
+    try {
+      _db ??= await BD.conexion();
       if (productor == null) {
-        await resultado.registra(db);
+        await resultado.registra(_db!);
       } else {
-        await resultado.modifica(db);
+        await resultado.modifica(_db!);
       }
-      await _cargarProductores();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No se pudo guardar: el correo o el teléfono ya existen'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
+    await _carga();
   }
 
   void _confirmarEliminar(Usuario u) {
@@ -62,12 +76,11 @@ class _ViewProductoresState extends State<ViewProductores> {
           ),
           TextButton(
             onPressed: () async {
-              final db = await BD.conexion();
-              await u.eliminar(db);
-              if (ctx.mounted) {
-                Navigator.pop(ctx);
-              }
-              await _cargarProductores();
+              Navigator.pop(ctx);
+              _db ??= await BD.conexion();
+              await u.eliminar(_db!);
+              await _carga();
+
             },
             child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
           ),

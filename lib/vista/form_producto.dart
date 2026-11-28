@@ -64,9 +64,12 @@ class _FormProductoState extends State<FormProducto> {
   Future<void> _tomarFoto(ImageSource origen) async {
     try {
       final XFile? archivo = await SensoresProductor.seleccionarFoto(origen);
-      if (archivo != null && mounted) {
-        setState(() => _fotoPath = archivo.path);
-      }
+      if (archivo == null) return;
+      final String ruta = await SensoresProductor.guardarFoto(archivo);
+      debugPrint('Foto guardada en: $ruta');
+      
+      if (!mounted) return;
+      setState(() => _fotoPath = ruta);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

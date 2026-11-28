@@ -1,5 +1,8 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
+import 'dart:io';
+import 'package:path/path.dart' show join;
+import 'package:path_provider/path_provider.dart';
 
 class SensoresProductor {
   static final ImagePicker _picker = ImagePicker();
@@ -10,6 +13,15 @@ class SensoresProductor {
       imageQuality: 80,
       maxWidth: 1280,
     );
+  }
+
+  static Future<String> guardarFoto(XFile archivo) async {
+    final Directory dir = await getApplicationDocumentsDirectory();
+    final String nombre =
+        'producto_${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final String ruta = join(dir.path, nombre);
+    await File(archivo.path).copy(ruta);
+    return ruta;
   }
 
   static Future<Position> obtenerUbicacionActual() async {

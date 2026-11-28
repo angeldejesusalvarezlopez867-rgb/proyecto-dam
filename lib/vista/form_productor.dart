@@ -3,6 +3,7 @@ import 'package:proyecto_dam/estilo.dart';
 import 'package:proyecto_dam/modelo/productor.dart';
 import 'package:proyecto_dam/sensores.dart';
 import 'package:proyecto_dam/vista/appbar.dart';
+import 'package:proyecto_dam/modelo/seguridad.dart';
 
 class FormProductor extends StatefulWidget {
   final Usuario? productorEditar;
@@ -41,7 +42,7 @@ class _FormProductorState extends State<FormProductor> {
     _direccionCtrl = TextEditingController(text: u?.direccion ?? '');
     _municipioCtrl = TextEditingController(text: u?.municipio ?? '');
     _correoCtrl = TextEditingController(text: u?.correo ?? '');
-    _passwordCtrl = TextEditingController(text: u?.password ?? '');
+    _passwordCtrl = TextEditingController();
     _estatus = u?.estatus ?? true;
     _latitud = u?.latitud;
     _longitud = u?.longitud;
@@ -84,7 +85,7 @@ class _FormProductorState extends State<FormProductor> {
     }
   }
 
-  void _guardar() {
+    void _guardar() {
     if (!_formKey.currentState!.validate()) return;
 
     final editando = widget.productorEditar != null;
@@ -98,12 +99,18 @@ class _FormProductorState extends State<FormProductor> {
       actual.direccion = _direccionCtrl.text.trim();
       actual.municipio = _municipioCtrl.text.trim();
       actual.correo = _correoCtrl.text.trim();
-      actual.password = _passwordCtrl.text.trim();
+      if (_passwordCtrl.text.isNotEmpty) {
+        // solo se vuelve a cifrar si escribieron una contraseña nueva
+        actual.password = Seguridad.crearCredencial(_passwordCtrl.text);
+      }
       actual.estatus = _estatus;
       actual.latitud = _latitud;
       actual.longitud = _longitud;
       Navigator.pop(context, actual);
     } else {
+      final credencial = Seguridad.crearCredencial(_passwordCtrl.text);
+      debugPrint('Credencial guardada (sal:hash): $credencial');
+
       final nuevo = Usuario(
         id: 0,
         nombre: _nombreCtrl.text.trim(),
@@ -114,7 +121,7 @@ class _FormProductorState extends State<FormProductor> {
         municipio: _municipioCtrl.text.trim(),
         estatus: _estatus,
         correo: _correoCtrl.text.trim(),
-        password: _passwordCtrl.text.trim(),
+        password: credencial,
         rol: 'Productor',
         latitud: _latitud,
         longitud: _longitud,
@@ -214,7 +221,9 @@ class _FormProductorState extends State<FormProductor> {
                 style: TextStyle(color: Estilo.colorBlancoSuave),
                 decoration: _decoracion('Contraseña'),
                 validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Campo obligatorio' : null,
+                    (widget.productorEditar == null && (v == null || v.isEmpty))
+                        ? 'Campo obligatorio'
+                        : null,
               ),
               const SizedBox(height: 18),
               OutlinedButton.icon(
