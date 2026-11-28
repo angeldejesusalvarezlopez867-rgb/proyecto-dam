@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:proyecto_dam/modelo/bd.dart';
 import 'package:proyecto_dam/estilo.dart';
 import 'package:proyecto_dam/modelo/categoria.dart';
 import 'package:proyecto_dam/modelo/sesion.dart';
@@ -8,7 +9,9 @@ import 'package:proyecto_dam/vista/view_categoria.dart';
 import 'package:proyecto_dam/vista/view_login.dart';
 import 'package:proyecto_dam/vista/view_productores.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
   runApp(const MyApp());
 }
 
@@ -71,7 +74,7 @@ class _MyHomePageState extends State<MyHomePage> {
       length: lista.length,
       child: Scaffold(
         backgroundColor: Estilo.colorMarronRojizo,
-        appBar: appbar(context, widget.title),
+        appBar: appbar(context, widget.title,),
         drawer: _drawer(),
         body: TabBarView(
           children: _construirVistas(lista),
@@ -91,7 +94,7 @@ class _MyHomePageState extends State<MyHomePage> {
                   child: Text(
                     c.nombre,
                     style: TextStyle(
-                      color: Color(c.color),
+                      color: Estilo.colorCategoria(c.id),
                       fontWeight: FontWeight.bold,
                     ),
                   ),

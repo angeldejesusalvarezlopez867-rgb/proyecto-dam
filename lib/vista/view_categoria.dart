@@ -16,16 +16,30 @@ class ViewCategoria extends StatefulWidget {
 }
 
 class _ViewCategoriaState extends State<ViewCategoria> {
+  final List<Producto> _productos = [];
+
   Future<void> _abrirFormulario({Producto? producto}) async {
     final resultado = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => FormProducto(productoEditar: producto),
+        builder: (_) => FormProducto(
+          productoEditar: producto,
+          idCategoria: widget.c.id,
+        ),
       ),
     );
 
-    if (resultado != null && mounted) {
-      setState(() {});
+    if (resultado is Producto && mounted) {
+      setState(() {
+        if (producto == null) {
+          _productos.add(resultado);
+        } else {
+          final idx = _productos.indexWhere((item) => item.id == resultado.id);
+          if (idx != -1) {
+            _productos[idx] = resultado;
+          }
+        }
+      });
     }
   }
 
@@ -42,9 +56,10 @@ class _ViewCategoriaState extends State<ViewCategoria> {
           ),
           TextButton(
             onPressed: () {
-              Producto.eliminar(p.id);
+              setState(() {
+                _productos.remove(p);
+              });
               Navigator.pop(ctx);
-              setState(() {});
             },
             child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
           ),
@@ -55,9 +70,8 @@ class _ViewCategoriaState extends State<ViewCategoria> {
 
   @override
   Widget build(BuildContext context) {
-    final productos = Producto.todos()
-        .where((p) => p.categoria == widget.c.nombre)
-        .toList();
+    final productosFiltrados =
+        _productos.where((p) => p.idCategoria == widget.c.id).toList();
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -73,7 +87,7 @@ class _ViewCategoriaState extends State<ViewCategoria> {
             ),
           ),
           Expanded(
-            child: productos.isEmpty
+            child: productosFiltrados.isEmpty
                 ? Center(
                     child: Text(
                       'No hay productos en esta sección',
@@ -81,9 +95,9 @@ class _ViewCategoriaState extends State<ViewCategoria> {
                     ),
                   )
                 : ListView.builder(
-                    itemCount: productos.length,
+                    itemCount: productosFiltrados.length,
                     itemBuilder: (context, index) {
-                      final p = productos[index];
+                      final p = productosFiltrados[index];
                       return ItemProducto(
                         producto: p,
                         onRefrescar: () => setState(() {}),

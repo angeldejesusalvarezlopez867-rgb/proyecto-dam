@@ -37,4 +37,15 @@ class Estilo {
     iconColor: WidgetStatePropertyAll(colorBlancoSuave),
     backgroundColor: WidgetStatePropertyAll(colorVerdeLima),
   );
+
+   static final List<Color> coloresCategorias = [
+    colorLilaClasico,
+    colorVerdeLima,
+    colorAmarilloMostaza,
+    colorBlancoSuave,
+  ];
+
+  static Color colorCategoria(int id) {
+    return coloresCategorias[id % coloresCategorias.length];
+  }
 }

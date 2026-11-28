@@ -1,79 +1,107 @@
-class Productor {
-  final int id;
+import 'package:sqflite/sqflite.dart';
+
+class Usuario {
+  int id;
   String nombre;
-  String especialidad;
+  String a_paterno;
+  String a_materno;
+  String no_telefono;
+  String direccion;
   String municipio;
-  String telefono;
+  bool estatus;
+  String correo;
+  String password;
+  String rol;
   double? latitud;
   double? longitud;
 
-  Productor({
+  Usuario({
     required this.id,
     required this.nombre,
-    required this.especialidad,
+    required this.a_paterno,
+    required this.a_materno,
+    required this.no_telefono,
+    required this.direccion,
     required this.municipio,
-    required this.telefono,
+    required this.estatus,
+    required this.correo,
+    required this.password,
+    required this.rol,
     this.latitud,
     this.longitud,
   });
 
-  static int _siguienteId = 4;
+  set especialidad(String value) {}
 
-  static final List<Productor> _items = [
-    Productor(
-      id: 1,
-      nombre: "Taller Los Altos",
-      especialidad: "Joyería en ámbar",
-      municipio: "Simojovel",
-      telefono: "919 100 2030",
-    ),
-    Productor(
-      id: 2,
-      nombre: "Doña Rosa",
-      especialidad: "Alfarería tradicional",
-      municipio: "Amatenango del Valle",
-      telefono: "967 110 2233",
-    ),
-    Productor(
-      id: 3,
-      nombre: "Finca El Chavito",
-      especialidad: "Café de altura",
-      municipio: "Chenalhó",
-      telefono: "967 145 8899",
-    ),
-  ];
-
-  static List<Productor> todos() => List.unmodifiable(_items);
-
-  static void crear({
-    required String nombre,
-    required String especialidad,
-    required String municipio,
-    required String telefono,
-    double? latitud,
-    double? longitud,
-  }) {
-    _items.add(
-      Productor(
-        id: _siguienteId++,
-        nombre: nombre,
-        especialidad: especialidad,
-        municipio: municipio,
-        telefono: telefono,
-        latitud: latitud,
-        longitud: longitud,
-      ),
+  static Usuario fromMap(Map<String, Object?> map) {
+    return Usuario(
+      id: map['id'] as int,
+      nombre: map['nombre'] as String,
+      a_paterno: map['a_paterno'] as String,
+      a_materno: map['a_materno'] as String,
+      no_telefono: map['no_telefono'] as String,
+      direccion: map['direccion'] as String,
+      municipio: map['municipio'] as String,
+      estatus: (map['estatus'] as int) == 1,
+      correo: map['correo'] as String,
+      password: map['password'] as String,
+      rol: map['rol'] as String,
+      latitud: map['latitud'] != null ? (map['latitud'] as num).toDouble() : null,
+      longitud:
+          map['longitud'] != null ? (map['longitud'] as num).toDouble() : null,
     );
   }
 
-  static void actualizar(Productor productorEditado) {
-    final index = _items.indexWhere((p) => p.id == productorEditado.id);
-    if (index != -1) {
-      _items[index] = productorEditado;
-    }
+  static Future<List<Usuario>> all(Database db) async {
+    final filas = await db.query('usuario');
+    return List.generate(filas.length, (index) {
+      return Usuario.fromMap(filas[index]);
+    });
   }
 
-  static void eliminar(int id) {
-    _items.removeWhere((p) => p.id == id);
+  Future<bool> registra(Database db) async {
+    id = await db.insert('usuario', {
+      'nombre': nombre,
+      'a_paterno': a_paterno,
+      'a_materno': a_materno,
+      'no_telefono': no_telefono,
+      'direccion': direccion,
+      'municipio': municipio,
+      'estatus': estatus ? 1 : 0,
+      'correo': correo,
+      'password': password,
+      'rol': rol,
+      'latitud': latitud,
+      'longitud': longitud,
+    });
+    return true;
+  }
+
+  Future<bool> modifica(Database db) async {
+    await db.update(
+      'usuario',
+      {
+        'nombre': nombre,
+        'a_paterno': a_paterno,
+        'a_materno': a_materno,
+        'no_telefono': no_telefono,
+        'direccion': direccion,
+        'municipio': municipio,
+        'estatus': estatus ? 1 : 0,
+        'correo': correo,
+        'password': password,
+        'rol': rol,
+        'latitud': latitud,
+        'longitud': longitud,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    return true;
+  }
+
+  Future<bool> eliminar(Database db) async {
+    await db.delete('usuario', where: 'id = ?', whereArgs: [id]);
+    return true;
   }
 }

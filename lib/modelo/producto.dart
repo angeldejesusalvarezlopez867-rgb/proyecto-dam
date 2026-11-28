@@ -1,98 +1,87 @@
+import 'package:sqflite/sqflite.dart';
+
 class Producto {
-  final int id;
-  final int idCategoria;
-  String categoria;
+  int id;
   String nombre;
   String descripcion;
   double precio;
   String unidadMedida;
-  String productor;
-  String municipio;
-  bool destacado;
-  String? fotoPath;
+  bool estatus;
+  int stock;
+  int idCategoria;
+  int idNegocio;
 
   Producto({
     required this.id,
-    this.idCategoria = 1,
-    required this.categoria,
     required this.nombre,
     required this.descripcion,
     required this.precio,
-    this.unidadMedida = 'pieza',
-    required this.productor,
-    required this.municipio,
-    this.destacado = false,
-    this.fotoPath,
+    required this.unidadMedida,
+    required this.estatus,
+    required this.stock,
+    required this.idCategoria,
+    required this.idNegocio,
   });
 
-  static int _siguienteId = 3;
-
-  static final List<Producto> _items = [
-    Producto(
-      id: 1,
-      idCategoria: 1,
-      categoria: 'Textiles',
-      nombre: 'Huipil bordado',
-      descripcion: 'Tejido en telar de cintura',
-      precio: 900.00,
-      unidadMedida: 'pieza',
-      productor: 'Cooperativa Mujeres Tejedoras',
-      municipio: 'Zinacantán',
-      destacado: true,
-    ),
-    Producto(
-      id: 2,
-      idCategoria: 2,
-      categoria: 'Alimentos',
-      nombre: 'Café de olla molido',
-      descripcion: 'Tostado artesanal de altura',
-      precio: 180.00,
-      unidadMedida: 'kg',
-      productor: 'Finca El Chavito',
-      municipio: 'Chenalhó',
-      destacado: false,
-    ),
-  ];
-
-  static List<Producto> todos() => List.unmodifiable(_items);
-
-  static void crear({
-    int idCategoria = 1,
-    required String categoria,
-    required String nombre,
-    required String descripcion,
-    required double precio,
-    String unidadMedida = 'pieza',
-    required String productor,
-    required String municipio,
-    bool destacado = false,
-    String? fotoPath,
-  }) {
-    _items.add(
-      Producto(
-        id: _siguienteId++,
-        idCategoria: idCategoria,
-        categoria: categoria,
-        nombre: nombre,
-        descripcion: descripcion,
-        precio: precio,
-        unidadMedida: unidadMedida,
-        productor: productor,
-        municipio: municipio,
-        destacado: destacado,
-        fotoPath: fotoPath,
-      ),
+  static Producto fromMap(Map<String, Object?> map) {
+    return Producto(
+      id: map['id'] as int,
+      nombre: map['nombre'] as String,
+      descripcion: map['descripcion'] as String,
+      precio: (map['precio'] as num).toDouble(),
+      unidadMedida: map['u_medida'] as String,
+      estatus: (map['estatus'] as int) == 1,
+      stock: map['stock'] as int,
+      idCategoria: map['id_categoria'] as int,
+      idNegocio: map['id_negocio'] as int,
     );
   }
 
-  static void actualizar(Producto productoEditado) {
-    final index = _items.indexWhere((p) => p.id == productoEditado.id);
-    if (index != -1) {
-      _items[index] = productoEditado;
-    }
+  static Future<List<Producto>> all(Database db) async {
+    List<Map<String, Object?>> filas = await db.query('producto');
+    //Convertir cada fila de la tabla producto en
+    //un objeto de tipo Producto
+    List<Producto> productos = List.generate(filas.length, (index) {
+      return Producto.fromMap(filas[index]);
+    });
+    return productos;
   }
 
-  static void eliminar(int id) {
-    _items.removeWhere((p) => p.id == id);
+  Future<bool> registra(Database db) async {
+    id = await db.insert('producto', {
+      'nombre': nombre,
+      'descripcion': descripcion,
+      'precio': precio,
+      'u_medida': unidadMedida,
+      'estatus': estatus ? 1 : 0,
+      'stock': stock,
+      'id_categoria': idCategoria,
+      'id_negocio': idNegocio,
+    });
+    return true;
+  }
+
+  Future<bool> modifica(Database db) async {
+    await db.update(
+      'producto',
+      {
+        'nombre': nombre,
+        'descripcion': descripcion,
+        'precio': precio,
+        'u_medida': unidadMedida,
+        'estatus': estatus ? 1 : 0,
+        'stock': stock,
+        'id_categoria': idCategoria,
+        'id_negocio': idNegocio,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    return true;
+  }
+
+  Future<bool> eliminar(Database db) async {
+    await db.delete('producto', where: 'id = ?', whereArgs: [id]);
+    return true;
   }
 }

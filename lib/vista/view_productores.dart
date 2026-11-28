@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:proyecto_dam/estilo.dart';
 import 'package:proyecto_dam/modelo/productor.dart';
-import 'package:proyecto_dam/modelo/sesion.dart';
 import 'package:proyecto_dam/vista/form_productor.dart';
 
 class ViewProductores extends StatefulWidget {
@@ -12,7 +11,9 @@ class ViewProductores extends StatefulWidget {
 }
 
 class _ViewProductoresState extends State<ViewProductores> {
-  Future<void> _abrirFormulario({Productor? productor}) async {
+  final List<Usuario> _productores = [];
+
+  Future<void> _abrirFormulario({Usuario? productor}) async {
     final resultado = await Navigator.push(
       context,
       MaterialPageRoute(
@@ -20,17 +21,26 @@ class _ViewProductoresState extends State<ViewProductores> {
       ),
     );
 
-    if (resultado != null && mounted) {
-      setState(() {});
+    if (resultado is Usuario && mounted) {
+      setState(() {
+        if (productor == null) {
+          _productores.add(resultado);
+        } else {
+          final idx = _productores.indexWhere((item) => item.id == resultado.id);
+          if (idx != -1) {
+            _productores[idx] = resultado;
+          }
+        }
+      });
     }
   }
 
-  void _confirmarEliminar(Productor p) {
+  void _confirmarEliminar(Usuario u) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Eliminar productor'),
-        content: Text('¿Deseas eliminar a "${p.nombre}"?'),
+        content: Text('¿Deseas eliminar a "${u.nombre}"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -38,9 +48,10 @@ class _ViewProductoresState extends State<ViewProductores> {
           ),
           TextButton(
             onPressed: () {
-              Productor.eliminar(p.id);
+              setState(() {
+                _productores.remove(u);
+              });
               Navigator.pop(ctx);
-              setState(() {});
             },
             child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
           ),
@@ -51,89 +62,56 @@ class _ViewProductoresState extends State<ViewProductores> {
 
   @override
   Widget build(BuildContext context) {
-    final productores = Productor.todos();
-    final esProductor = Sesion.esProductor;
-
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              'Productores',
-              style: Estilo.textoTitulo.copyWith(
-                color: Estilo.colorAmarilloMostaza,
+      body: _productores.isEmpty
+          ? Center(
+              child: Text(
+                'No hay productores registrados',
+                style: Estilo.textoChico,
               ),
-            ),
-          ),
-          Expanded(
-            child: ListView.builder(
-              itemCount: productores.length,
+            )
+          : ListView.builder(
+              itemCount: _productores.length,
               itemBuilder: (context, index) {
-                final p = productores[index];
-                final tieneCoords = p.latitud != null && p.longitud != null;
-
+                final u = _productores[index];
                 return Card(
-                  margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   color: Estilo.colorMarronRojizo,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
-                    side: BorderSide(color: Estilo.colorAmarilloMostaza, width: 1),
-                  ),
                   child: ListTile(
-                    contentPadding: const EdgeInsets.all(12),
-                    leading: CircleAvatar(
-                      backgroundColor: Estilo.colorVerdeFuerte,
-                      foregroundColor: Estilo.colorAmarilloMostaza,
-                      child: const Icon(Icons.agriculture),
+                    title: Text(
+                      '${u.nombre} ${u.a_paterno}',
+                      style: Estilo.textoNormal,
                     ),
-                    title: Text(p.nombre, style: Estilo.textoNormal),
                     subtitle: Text(
-                      '${p.especialidad} · ${p.municipio}\nTel: ${p.telefono}'
-                      '${tieneCoords ? '\nGPS: ${p.latitud!.toStringAsFixed(5)}, ${p.longitud!.toStringAsFixed(5)}' : ''}',
+                      '${u.municipio} · ${u.correo}\nTel: ${u.no_telefono}',
                       style: Estilo.textoChico,
                     ),
-                    isThreeLine: true,
-                    trailing: esProductor
-                        ? Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.edit, color: Colors.white),
-                                onPressed: () => _abrirFormulario(productor: p),
-                              ),
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.delete,
-                                  color: Colors.redAccent,
-                                ),
-                                onPressed: () => _confirmarEliminar(p),
-                              ),
-                            ],
-                          )
-                        : null,
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.edit, color: Colors.white),
+                          onPressed: () => _abrirFormulario(productor: u),
+                        ),
+                        IconButton(
+                          icon:
+                              const Icon(Icons.delete, color: Colors.redAccent),
+                          onPressed: () => _confirmarEliminar(u),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },
             ),
-          ),
-        ],
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: Estilo.colorVerdeFuerte,
+        foregroundColor: Estilo.colorBlancoSuave,
+        onPressed: () => _abrirFormulario(),
+        child: const Icon(Icons.add),
       ),
-      floatingActionButton: esProductor
-          ? FloatingActionButton(
-              backgroundColor: Estilo.colorVerdeFuerte,
-              foregroundColor: Estilo.colorBlancoSuave,
-              onPressed: () => _abrirFormulario(),
-              child: const Icon(Icons.add),
-            )
-          : null,
     );
   }
-
-  
-
-
-
-
 }

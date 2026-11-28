@@ -1,9 +1,7 @@
-import 'dart:io';
+//import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:proyecto_dam/estilo.dart';
-import 'package:proyecto_dam/modelo/productor.dart';
 import 'package:proyecto_dam/modelo/producto.dart';
 import 'package:proyecto_dam/modelo/sesion.dart';
 
@@ -21,26 +19,7 @@ class ItemProducto extends StatelessWidget {
     this.onEliminar,
   });
 
-  Productor? _buscarProductor() {
-    for (final pr in Productor.todos()) {
-      if (pr.nombre.trim().toLowerCase() ==
-          producto.productor.trim().toLowerCase()) {
-        return pr;
-      }
-    }
-    return null;
-  }
-
-  void _mostrarDetalle(BuildContext context, Productor? productorMatch) {
-    final tieneFoto =
-        producto.fotoPath != null && File(producto.fotoPath!).existsSync();
-    final tieneGps = productorMatch != null &&
-        productorMatch.latitud != null &&
-        productorMatch.longitud != null;
-    final gpsTexto = tieneGps
-        ? '${productorMatch.latitud!.toStringAsFixed(6)}, ${productorMatch.longitud!.toStringAsFixed(6)}'
-        : 'Sin ubicación GPS registrada';
-
+  void _mostrarDetalle(BuildContext context) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Estilo.colorMarronRojizo,
@@ -54,18 +33,6 @@ class ItemProducto extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (tieneFoto) ...[
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.file(
-                    File(producto.fotoPath!),
-                    height: 150,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                const SizedBox(height: 12),
-              ],
               Text(
                 producto.nombre,
                 style: Estilo.textoTitulo.copyWith(
@@ -81,46 +48,18 @@ class ItemProducto extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Precio: \$${producto.precio.toStringAsFixed(2)} / ${producto.unidadMedida} · Municipio: ${producto.municipio}',
+                'Precio: \$${producto.precio.toStringAsFixed(2)} / ${producto.unidadMedida}',
                 style: Estilo.textoChico.copyWith(
                   color: Estilo.colorBlancoSuave,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
-                'Productor: ${producto.productor}',
+                'Stock: ${producto.stock} · ${producto.estatus ? 'Disponible' : 'No disponible'}',
                 style: Estilo.textoChico.copyWith(
                   color: Estilo.colorBlancoSuave,
                 ),
               ),
-              const SizedBox(height: 6),
-              Text(
-                'GPS: $gpsTexto',
-                style: Estilo.textoChico.copyWith(
-                  color: Estilo.colorBlancoSuave,
-                ),
-              ),
-              if (tieneGps) ...[
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Estilo.colorAmarilloMostaza,
-                    side: BorderSide(color: Estilo.colorAmarilloMostaza),
-                  ),
-                  onPressed: () {
-                    Clipboard.setData(ClipboardData(text: gpsTexto));
-                    Navigator.pop(ctx);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Coordenadas copiadas: $gpsTexto'),
-                        backgroundColor: Estilo.colorVerdeFuerte,
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.copy),
-                  label: const Text('Copiar coordenadas GPS'),
-                ),
-              ],
             ],
           ),
         ),
@@ -131,18 +70,10 @@ class ItemProducto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final esProductor = Sesion.esProductor;
-    final tieneFoto =
-        producto.fotoPath != null && File(producto.fotoPath!).existsSync();
-    final productorMatch = _buscarProductor();
-    final tieneGps = productorMatch != null &&
-        productorMatch.latitud != null &&
-        productorMatch.longitud != null;
 
     final subtituloLines = [
       producto.descripcion,
-      '\$${producto.precio.toStringAsFixed(2)} / ${producto.unidadMedida} · ${producto.productor}',
-      if (tieneGps)
-        'GPS: ${productorMatch.latitud!.toStringAsFixed(5)}, ${productorMatch.longitud!.toStringAsFixed(5)}',
+      '\$${producto.precio.toStringAsFixed(2)} / ${producto.unidadMedida} · Stock: ${producto.stock}',
     ].join('\n');
 
     return Card(
@@ -154,22 +85,12 @@ class ItemProducto extends StatelessWidget {
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.all(12),
-        onTap: () => _mostrarDetalle(context, productorMatch),
-        leading: tieneFoto
-            ? ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.file(
-                  File(producto.fotoPath!),
-                  width: 56,
-                  height: 56,
-                  fit: BoxFit.cover,
-                ),
-              )
-            : CircleAvatar(
-                backgroundColor: Estilo.colorVerdeFuerte,
-                foregroundColor: Estilo.colorAmarilloMostaza,
-                child: const Icon(Icons.shopping_bag),
-              ),
+        onTap: () => _mostrarDetalle(context),
+        leading: CircleAvatar(
+          backgroundColor: Estilo.colorVerdeFuerte,
+          foregroundColor: Estilo.colorAmarilloMostaza,
+          child: const Icon(Icons.shopping_bag),
+        ),
         title: Text(producto.nombre, style: Estilo.textoNormal),
         subtitle: Text(subtituloLines, style: Estilo.textoChico),
         trailing: esProductor

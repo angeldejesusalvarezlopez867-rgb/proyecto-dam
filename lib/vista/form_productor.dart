@@ -5,7 +5,7 @@ import 'package:proyecto_dam/sensores.dart';
 import 'package:proyecto_dam/vista/appbar.dart';
 
 class FormProductor extends StatefulWidget {
-  final Productor? productorEditar;
+  final Usuario? productorEditar;
 
   const FormProductor({super.key, this.productorEditar});
 
@@ -17,32 +17,46 @@ class _FormProductorState extends State<FormProductor> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nombreCtrl;
-  late final TextEditingController _especialidadCtrl;
-  late final TextEditingController _municipioCtrl;
+  late final TextEditingController _aPaternoCtrl;
+  late final TextEditingController _aMaternoCtrl;
   late final TextEditingController _telefonoCtrl;
+  late final TextEditingController _direccionCtrl;
+  late final TextEditingController _municipioCtrl;
+  late final TextEditingController _correoCtrl;
+  late final TextEditingController _passwordCtrl;
 
   double? _latitud;
   double? _longitud;
   bool _cargandoUbicacion = false;
+  bool _estatus = true;
 
   @override
   void initState() {
     super.initState();
-    final p = widget.productorEditar;
-    _nombreCtrl = TextEditingController(text: p?.nombre ?? '');
-    _especialidadCtrl = TextEditingController(text: p?.especialidad ?? '');
-    _municipioCtrl = TextEditingController(text: p?.municipio ?? '');
-    _telefonoCtrl = TextEditingController(text: p?.telefono ?? '');
-    _latitud = p?.latitud;
-    _longitud = p?.longitud;
+    final u = widget.productorEditar;
+    _nombreCtrl = TextEditingController(text: u?.nombre ?? '');
+    _aPaternoCtrl = TextEditingController(text: u?.a_paterno ?? '');
+    _aMaternoCtrl = TextEditingController(text: u?.a_materno ?? '');
+    _telefonoCtrl = TextEditingController(text: u?.no_telefono ?? '');
+    _direccionCtrl = TextEditingController(text: u?.direccion ?? '');
+    _municipioCtrl = TextEditingController(text: u?.municipio ?? '');
+    _correoCtrl = TextEditingController(text: u?.correo ?? '');
+    _passwordCtrl = TextEditingController(text: u?.password ?? '');
+    _estatus = u?.estatus ?? true;
+    _latitud = u?.latitud;
+    _longitud = u?.longitud;
   }
 
   @override
   void dispose() {
     _nombreCtrl.dispose();
-    _especialidadCtrl.dispose();
-    _municipioCtrl.dispose();
+    _aPaternoCtrl.dispose();
+    _aMaternoCtrl.dispose();
     _telefonoCtrl.dispose();
+    _direccionCtrl.dispose();
+    _municipioCtrl.dispose();
+    _correoCtrl.dispose();
+    _passwordCtrl.dispose();
     super.dispose();
   }
 
@@ -76,27 +90,36 @@ class _FormProductorState extends State<FormProductor> {
     final editando = widget.productorEditar != null;
 
     if (editando) {
-      final actualizado = Productor(
-        id: widget.productorEditar!.id,
-        nombre: _nombreCtrl.text.trim(),
-        especialidad: _especialidadCtrl.text.trim(),
-        municipio: _municipioCtrl.text.trim(),
-        telefono: _telefonoCtrl.text.trim(),
-        latitud: _latitud,
-        longitud: _longitud,
-      );
-      Productor.actualizar(actualizado);
-      Navigator.pop(context, actualizado);
+      final actual = widget.productorEditar!;
+      actual.nombre = _nombreCtrl.text.trim();
+      actual.a_paterno = _aPaternoCtrl.text.trim();
+      actual.a_materno = _aMaternoCtrl.text.trim();
+      actual.no_telefono = _telefonoCtrl.text.trim();
+      actual.direccion = _direccionCtrl.text.trim();
+      actual.municipio = _municipioCtrl.text.trim();
+      actual.correo = _correoCtrl.text.trim();
+      actual.password = _passwordCtrl.text.trim();
+      actual.estatus = _estatus;
+      actual.latitud = _latitud;
+      actual.longitud = _longitud;
+      Navigator.pop(context, actual);
     } else {
-      Productor.crear(
+      final nuevo = Usuario(
+        id: 0,
         nombre: _nombreCtrl.text.trim(),
-        especialidad: _especialidadCtrl.text.trim(),
+        a_paterno: _aPaternoCtrl.text.trim(),
+        a_materno: _aMaternoCtrl.text.trim(),
+        no_telefono: _telefonoCtrl.text.trim(),
+        direccion: _direccionCtrl.text.trim(),
         municipio: _municipioCtrl.text.trim(),
-        telefono: _telefonoCtrl.text.trim(),
+        estatus: _estatus,
+        correo: _correoCtrl.text.trim(),
+        password: _passwordCtrl.text.trim(),
+        rol: 'Productor',
         latitud: _latitud,
         longitud: _longitud,
       );
-      Navigator.pop(context, true);
+      Navigator.pop(context, nuevo);
     }
   }
 
@@ -130,15 +153,40 @@ class _FormProductorState extends State<FormProductor> {
               TextFormField(
                 controller: _nombreCtrl,
                 style: TextStyle(color: Estilo.colorBlancoSuave),
-                decoration: _decoracion('Nombre o cooperativa'),
+                decoration: _decoracion('Nombre'),
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? 'Campo obligatorio' : null,
               ),
               const SizedBox(height: 14),
               TextFormField(
-                controller: _especialidadCtrl,
+                controller: _aPaternoCtrl,
                 style: TextStyle(color: Estilo.colorBlancoSuave),
-                decoration: _decoracion('Especialidad'),
+                decoration: _decoracion('Apellido paterno'),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Campo obligatorio' : null,
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _aMaternoCtrl,
+                style: TextStyle(color: Estilo.colorBlancoSuave),
+                decoration: _decoracion('Apellido materno'),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Campo obligatorio' : null,
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _telefonoCtrl,
+                keyboardType: TextInputType.phone,
+                style: TextStyle(color: Estilo.colorBlancoSuave),
+                decoration: _decoracion('Teléfono'),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Campo obligatorio' : null,
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _direccionCtrl,
+                style: TextStyle(color: Estilo.colorBlancoSuave),
+                decoration: _decoracion('Dirección'),
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? 'Campo obligatorio' : null,
               ),
@@ -152,10 +200,19 @@ class _FormProductorState extends State<FormProductor> {
               ),
               const SizedBox(height: 14),
               TextFormField(
-                controller: _telefonoCtrl,
-                keyboardType: TextInputType.phone,
+                controller: _correoCtrl,
+                keyboardType: TextInputType.emailAddress,
                 style: TextStyle(color: Estilo.colorBlancoSuave),
-                decoration: _decoracion('Teléfono'),
+                decoration: _decoracion('Correo'),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Campo obligatorio' : null,
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _passwordCtrl,
+                obscureText: true,
+                style: TextStyle(color: Estilo.colorBlancoSuave),
+                decoration: _decoracion('Contraseña'),
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? 'Campo obligatorio' : null,
               ),

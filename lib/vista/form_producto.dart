@@ -9,8 +9,15 @@ import 'package:proyecto_dam/vista/appbar.dart';
 
 class FormProducto extends StatefulWidget {
   final Producto? productoEditar;
+  final int idCategoria;
+  final int idNegocio;
 
-  const FormProducto({super.key, this.productoEditar});
+  const FormProducto({
+    super.key,
+    this.productoEditar,
+    this.idCategoria = 1,
+    this.idNegocio = 1,
+  });
 
   @override
   State<FormProducto> createState() => _FormProductoState();
@@ -19,43 +26,38 @@ class FormProducto extends StatefulWidget {
 class _FormProductoState extends State<FormProducto> {
   final _formKey = GlobalKey<FormState>();
 
-  late final TextEditingController _categoriaCtrl;
   late final TextEditingController _nombreCtrl;
   late final TextEditingController _descripcionCtrl;
   late final TextEditingController _precioCtrl;
   late final TextEditingController _unidadCtrl;
-  late final TextEditingController _productorCtrl;
-  late final TextEditingController _municipioCtrl;
+  late final TextEditingController _stockCtrl;
 
-  bool _destacado = false;
+  bool _estatus = true;
   String? _fotoPath;
 
   @override
   void initState() {
     super.initState();
     final p = widget.productoEditar;
-    _categoriaCtrl = TextEditingController(text: p?.categoria ?? '');
     _nombreCtrl = TextEditingController(text: p?.nombre ?? '');
     _descripcionCtrl = TextEditingController(text: p?.descripcion ?? '');
     _precioCtrl = TextEditingController(
       text: p != null ? p.precio.toStringAsFixed(2) : '',
     );
-    _unidadCtrl = TextEditingController(text: p?.unidadMedida ?? 'pieza');
-    _productorCtrl = TextEditingController(text: p?.productor ?? '');
-    _municipioCtrl = TextEditingController(text: p?.municipio ?? '');
-    _destacado = p?.destacado ?? false;
-    _fotoPath = p?.fotoPath;
+    _unidadCtrl = TextEditingController(text: p?.unidadMedida ?? 'pz');
+    _stockCtrl = TextEditingController(
+      text: p != null ? p.stock.toString() : '0',
+    );
+    _estatus = p?.estatus ?? true;
   }
 
   @override
   void dispose() {
-    _categoriaCtrl.dispose();
     _nombreCtrl.dispose();
     _descripcionCtrl.dispose();
     _precioCtrl.dispose();
     _unidadCtrl.dispose();
-    _productorCtrl.dispose();
-    _municipioCtrl.dispose();
+    _stockCtrl.dispose();
     super.dispose();
   }
 
@@ -80,40 +82,33 @@ class _FormProductoState extends State<FormProducto> {
     if (!_formKey.currentState!.validate()) return;
 
     final precio = double.tryParse(_precioCtrl.text.trim()) ?? 0.0;
+    final stock = int.tryParse(_stockCtrl.text.trim()) ?? 0;
     final unidad =
-        _unidadCtrl.text.trim().isEmpty ? 'pieza' : _unidadCtrl.text.trim();
+        _unidadCtrl.text.trim().isEmpty ? 'pz' : _unidadCtrl.text.trim();
     final editando = widget.productoEditar != null;
 
     if (editando) {
       final actual = widget.productoEditar!;
-      final actualizado = Producto(
-        id: actual.id,
-        idCategoria: actual.idCategoria,
-        categoria: _categoriaCtrl.text.trim(),
-        nombre: _nombreCtrl.text.trim(),
-        descripcion: _descripcionCtrl.text.trim(),
-        precio: precio,
-        unidadMedida: unidad,
-        productor: _productorCtrl.text.trim(),
-        municipio: _municipioCtrl.text.trim(),
-        destacado: _destacado,
-        fotoPath: _fotoPath,
-      );
-      Producto.actualizar(actualizado);
-      Navigator.pop(context, actualizado);
+      actual.nombre = _nombreCtrl.text.trim();
+      actual.descripcion = _descripcionCtrl.text.trim();
+      actual.precio = precio;
+      actual.unidadMedida = unidad;
+      actual.estatus = _estatus;
+      actual.stock = stock;
+      Navigator.pop(context, actual);
     } else {
-      Producto.crear(
-        categoria: _categoriaCtrl.text.trim(),
+      final nuevo = Producto(
+        id: 0,
         nombre: _nombreCtrl.text.trim(),
         descripcion: _descripcionCtrl.text.trim(),
         precio: precio,
         unidadMedida: unidad,
-        productor: _productorCtrl.text.trim(),
-        municipio: _municipioCtrl.text.trim(),
-        destacado: _destacado,
-        fotoPath: _fotoPath,
+        estatus: _estatus,
+        stock: stock,
+        idCategoria: widget.idCategoria,
+        idNegocio: widget.idNegocio,
       );
-      Navigator.pop(context, true);
+      Navigator.pop(context, nuevo);
     }
   }
 
@@ -145,14 +140,6 @@ class _FormProductoState extends State<FormProducto> {
           child: ListView(
             children: [
               TextFormField(
-                controller: _categoriaCtrl,
-                style: TextStyle(color: Estilo.colorBlancoSuave),
-                decoration: _decoracion('Categoría'),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Campo obligatorio' : null,
-              ),
-              const SizedBox(height: 14),
-              TextFormField(
                 controller: _nombreCtrl,
                 style: TextStyle(color: Estilo.colorBlancoSuave),
                 decoration: _decoracion('Nombre del producto'),
@@ -180,33 +167,26 @@ class _FormProductoState extends State<FormProducto> {
               TextFormField(
                 controller: _unidadCtrl,
                 style: TextStyle(color: Estilo.colorBlancoSuave),
-                decoration: _decoracion('Unidad de medida (pieza, kg...)'),
+                decoration: _decoracion('Unidad de medida (ml, l, g, kg, pz)'),
               ),
               const SizedBox(height: 14),
               TextFormField(
-                controller: _productorCtrl,
+                controller: _stockCtrl,
+                keyboardType: TextInputType.number,
                 style: TextStyle(color: Estilo.colorBlancoSuave),
-                decoration: _decoracion('Productor o taller'),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Campo obligatorio' : null,
-              ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: _municipioCtrl,
-                style: TextStyle(color: Estilo.colorBlancoSuave),
-                decoration: _decoracion('Municipio'),
+                decoration: _decoracion('Stock'),
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? 'Campo obligatorio' : null,
               ),
               const SizedBox(height: 10),
               SwitchListTile(
                 title: Text(
-                  'Producto destacado',
+                  'Activo',
                   style: TextStyle(color: Estilo.colorBlancoSuave),
                 ),
-                value: _destacado,
+                value: _estatus,
                 activeThumbColor: Estilo.colorAmarilloMostaza,
-                onChanged: (val) => setState(() => _destacado = val),
+                onChanged: (val) => setState(() => _estatus = val),
               ),
               const SizedBox(height: 12),
               Row(
