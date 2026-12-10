@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:proyecto_dam/modelo/bd.dart';
 import 'package:proyecto_dam/estilo.dart';
 import 'package:proyecto_dam/modelo/categoria.dart';
 import 'package:proyecto_dam/modelo/sesion.dart';
@@ -48,7 +47,7 @@ class _MyHomePageState extends State<MyHomePage> {
       return [
         Categoria(id: 1, nombre: "Productos", color: 0xFFF2AE2E),
         Categoria(id: 2, nombre: "Productor", color: 0xFFF2AE2E),
-        
+        Categoria(id: 3, nombre: "Categorías", color: 0xFFF2AE2E),
       ];
     }
     return Categoria.all();
@@ -57,12 +56,34 @@ class _MyHomePageState extends State<MyHomePage> {
   List<Widget> _construirVistas(List<Categoria> lista) {
     if (Sesion.esProductor) {
       return [
-        ViewCategoria(c: Categoria(id: 1, nombre: "Productos", color: 0xFFF2AE2E)),
+        ViewCategoria(
+          c: Categoria(id: 1, nombre: "Productos", color: 0xFFF2AE2E),
+        ),
         const ViewProductores(),
-        ViewCategoria(c: Categoria(id: 3, nombre: "Categorías", color: 0xFFF2AE2E)),
+        ViewCategoria(
+          c: Categoria(id: 3, nombre: "Categorías", color: 0xFFF2AE2E),
+        ),
       ];
     }
     return lista.map((c) => ViewCategoria(c: c)).toList();
+  }
+
+  IconData _iconoCategoria(String nombre) {
+    switch (nombre.toLowerCase()) {
+      case 'destacado':
+      case 'destacados':
+        return Icons.star;
+      case 'productos':
+        return Icons.storefront;
+      case 'productor':
+      case 'productores':
+        return Icons.person;
+      case 'categorías':
+      case 'categorias':
+        return Icons.grid_view;
+      default:
+        return Icons.label;
+    }
   }
 
   @override
@@ -74,33 +95,43 @@ class _MyHomePageState extends State<MyHomePage> {
       length: lista.length,
       child: Scaffold(
         backgroundColor: Estilo.colorMarronRojizo,
-        appBar: appbar(context, widget.title,),
+        appBar: appbar(context, widget.title),
         drawer: _drawer(),
-        body: TabBarView(
-          children: _construirVistas(lista),
-        ),
-        bottomNavigationBar: TabBar(
-          isScrollable: !Sesion.esProductor,
-          tabAlignment: Sesion.esProductor
-              ? TabAlignment.fill
-              : TabAlignment.start,
-          indicatorColor: Estilo.colorAmarilloMostaza,
-          indicatorSize: TabBarIndicatorSize.label,
-          indicatorPadding: const EdgeInsets.symmetric(horizontal: 4.0),
-          dividerColor: Colors.transparent,
-          tabs: lista
-              .map(
-                (c) => Tab(
-                  child: Text(
-                    c.nombre,
-                    style: TextStyle(
-                      color: Estilo.colorCategoria(c.id),
-                      fontWeight: FontWeight.bold,
+        body: TabBarView(children: _construirVistas(lista)),
+        bottomNavigationBar: Material(
+          color: Estilo.colorMarronRojizo,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+            child: TabBar(
+              isScrollable: !Sesion.esProductor,
+              tabAlignment: Sesion.esProductor
+                  ? TabAlignment.fill
+                  : TabAlignment.start,
+              indicatorColor: Estilo.colorAmarilloMostaza,
+              indicatorSize: TabBarIndicatorSize.label,
+              indicatorPadding: const EdgeInsets.symmetric(horizontal: 4.0),
+              dividerColor: Colors.transparent,
+              tabs: lista.map((c) {
+                final color = Estilo.colorCategoria(c.id);
+                return Tab(
+                  icon: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: Icon(_iconoCategoria(c.nombre), color: color),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: Text(
+                      c.nombre,
+                      style: TextStyle(
+                        color: color,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                ),
-              )
-              .toList(),
+                );
+              }).toList(),
+            ),
+          ),
         ),
       ),
     );

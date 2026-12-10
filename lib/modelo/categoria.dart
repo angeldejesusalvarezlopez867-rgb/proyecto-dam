@@ -9,10 +9,13 @@ class Categoria {
     required this.color,
   });
 
-  static int _siguienteId = 5;
+  static int _siguienteId = 4;
 
   static final List<Categoria> _items = [
-    Categoria(id: 1, nombre: "Productos disponibles", color: 0xFFF2AE2E),
+    Categoria(id: 1, nombre: "Destacado", color: 0xFF591B2B),
+    Categoria(id: 2, nombre: "Productos", color: 0xFF591B2B),
+    Categoria(id: 3, nombre: "Categorias", color: 0xFF591B2B),
+
     // Categoria(id: 2, nombre: "Artesanías", color: 0xFFC8A2C8),
     // Categoria(id: 3, nombre: "Textiles", color: 0xFF6FBF1F),
     // Categoria(id: 4, nombre: "Frutas y verduras", color: 0xFFF6F3F5),
